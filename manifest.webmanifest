@@ -1,0 +1,25 @@
+{
+  "name": "1000次勇敢挑战",
+  "short_name": "1000次勇敢",
+  "description": "记录1000次勇敢挑战，追踪成功与失败的真实比例，在每一次尝试后收获温暖鼓励。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#FAF6F0",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>1000次勇敢挑战 · 行动记录与勇气手账</title>
+
+  <!-- iOS / iPhone PWA Meta (relative paths for GitHub Pages subpath compatibility) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="1000次勇敢" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <meta name="description" content="记录1000次勇敢挑战，追踪成功与失败的真实比例，在每一次尝试后收获温暖鼓励。" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-soft: #F3ECE2;
+      --card: #FFFFFF;
+      --card-tint: #FFFDF9;
+      --border: #E8DFD2;
+      --border-strong: #D9CCBA;
+      --text: #2C2520;
+      --text-secondary: #6E645C;
+      --text-muted: #9A8F84;
+
+      --accent: #D66844;
+      --accent-hover: #C05633;
+      --accent-soft: #FBECE6;
+
+      --success: #3B8A6B;
+      --success-bg: #E8F4EE;
+      --success-border: #BFE0D0;
+
+      --fail: #D98A2B;
+      --fail-bg: #FDF3E3;
+      --fail-border: #F2D3A2;
+
+      --pending: #5F83A8;
+      --pending-bg: #ECF2F8;
+      --pending-border: #C4D6E8;
+
+      --shadow-sm: 0 2px 8px rgba(44, 37, 32, 0.04);
+      --shadow-md: 0 10px 30px rgba(44, 37, 32, 0.07);
+      --shadow-lg: 0 20px 50px rgba(44, 37, 32, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(214, 104, 68, 0.07), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(59, 138, 107, 0.07), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: max(24px, env(safe-area-inset-top));
+      padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 32px));
+      padding-left: max(18px, env(safe-area-inset-left));
+      padding-right: max(18px, env(safe-area-inset-right));
+    }
+
+    /* iOS Safari Install Banner */
+    .ios-install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #FFF7EE 0%, #FBF0E6 100%);
+      border: 1px solid #EED5C1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .ios-install-banner.show {
+      display: flex;
+    }
+
+    .ios-install-banner strong {
+      color: var(--accent);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(25px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .subtitle {
+      margin-top: 6px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nickname-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 13px;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nickname-pill:hover {
+      background: var(--accent-soft);
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(44, 37, 32, 0.07);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(214, 104, 68, 0.26);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 8px 22px rgba(214, 104, 68, 0.34);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
+      box-shadow: none;
+    }
+
+    .btn-soft:hover {
+      background: #F6DED4;
+      border-color: transparent;
+    }
+
+    .btn-sync-ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .btn-sync-warn {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: #A86414;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      min-height: auto;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-soft);
+      color: var(--text);
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title small {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Top Stats Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .progress-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(155deg, #FFFFFF 0%, #FFF9F3 100%);
+    }
+
+    .big-counter {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 4px 0 8px;
+    }
+
+    .big-counter .num {
+      font-family: var(--font-serif);
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .big-counter .total {
+      font-size: 18px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 10px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #E99B52, var(--success));
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-metric {
+      background: rgba(250, 246, 240, 0.7);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .mini-metric .label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mini-metric .val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .val-success { color: var(--success); }
+    .val-fail { color: var(--fail); }
+    .val-pending { color: var(--pending); }
+
+    /* Ratio Card */
+    .ratio-layout {
+      display: grid;
+      grid-template-columns: 152px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      margin: 0 auto;
+    }
+
+    .donut-svg {
+      width: 152px;
+      height: 152px;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-pct {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ratio-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .split-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .split-success {
+      background: var(--success);
+      height: 100%;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .split-fail {
+      background: var(--fail);
+      height: 100%;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ratio-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-success { background: var(--success); }
+    .dot-fail { background: var(--fail); }
+    .dot-pending { background: var(--pending); }
+
+    .legend-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reality-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .reality-box strong {
+      color: var(--text);
+    }
+
+    /* Main Workspace Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+
+    /* Form Styling */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .form-label span.hint {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-tint);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(214, 104, 68, 0.13);
+    }
+
+    .textarea-input {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.55;
+    }
+
+    .title-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .fear-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .fear-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .fear-btn .emoji {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .fear-btn:hover {
+      border-color: var(--border-strong);
+      background: #fff;
+    }
+
+    .fear-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(214, 104, 68, 0.14);
+    }
+
+    .outcome-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .outcome-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 13px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card-tint);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .outcome-btn .o-icon { font-size: 20px; }
+    .outcome-btn .o-title { font-size: 13.5px; font-weight: 600; }
+    .outcome-btn .o-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .outcome-btn[data-status="success"].active {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .outcome-btn[data-status="fail"].active {
+      background: var(--fail-bg);
+      border-color: var(--fail);
+      color: #A86414;
+    }
+    .outcome-btn[data-status="pending"].active {
+      background: var(--pending-bg);
+      border-color: var(--pending);
+      color: var(--pending);
+    }
+
+    .outcome-btn.active .o-sub {
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .submit-row .btn-primary {
+      flex: 1;
+      padding: 13px 18px;
+      font-size: 15.5px;
+      font-weight: 600;
+      min-height: 46px;
+    }
+
+    /* 1000-Grid Wall Card */
+    .wall-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-soft);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .century-select {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      color: var(--text-secondary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .grid-100 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .cell-100 {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid rgba(217, 204, 186, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .cell-100.filled {
+      cursor: pointer;
+      color: #fff;
+      font-weight: 600;
+      border-color: transparent;
+    }
+
+    .cell-100.filled:hover {
+      transform: scale(1.12);
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(44, 37, 32, 0.18);
+    }
+
+    .cell-100.next-up {
+      border: 1.5px dashed var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .grid-1000 {
+      display: grid;
+      grid-template-columns: repeat(40, 1fr);
+      gap: 2.5px;
+    }
+
+    .cell-1000 {
+      aspect-ratio: 1;
+      border-radius: 2.5px;
+      background: #EDE6DB;
+      transition: transform 0.12s ease;
+    }
+
+    .cell-1000.filled {
+      cursor: pointer;
+    }
+
+    .cell-1000.filled:hover {
+      transform: scale(1.8);
+      z-index: 3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+
+    .cell-success { background: var(--success) !important; }
+    .cell-fail { background: var(--fail) !important; }
+    .cell-pending { background: var(--pending) !important; }
+
+    .wall-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wall-legend {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .wall-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .trend-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trend-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .trend-svg {
+      width: 100%;
+      height: 82px;
+      display: block;
+    }
+
+    /* History Section */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+      width: 200px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: var(--card-tint);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .entry-item:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .entry-item.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(214, 104, 68, 0.16);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .entry-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .entry-num {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .badge-fail { background: var(--fail-bg); color: #A86414; border: 1px solid var(--fail-border); }
+    .badge-pending { background: var(--pending-bg); color: var(--pending); border: 1px solid var(--pending-border); }
+
+    .entry-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .entry-note {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    .entry-encourage {
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      background: #FAF5EE;
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .entry-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .resolve-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-xs {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-xs-success {
+      color: var(--success);
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      font-weight: 600;
+    }
+    .btn-xs-success:hover { background: #D7EDE2; }
+
+    .btn-xs-fail {
+      color: #A86414;
+      border-color: var(--fail-border);
+      background: var(--fail-bg);
+      font-weight: 600;
+    }
+    .btn-xs-fail:hover { background: #FAE7C8; }
+
+    .btn-xs-danger:hover {
+      color: #B64232;
+      border-color: #E7B7AF;
+      background: #FDF1EF;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      max-width: 460px;
+      margin: 0 auto 16px;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 28, 24, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFDF9;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px 26px 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: popUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .encourage-modal {
+      text-align: center;
+      background: linear-gradient(180deg, #FFFBF5 0%, #FFFFFF 100%);
+    }
+
+    .encourage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .encourage-emoji {
+      font-size: 48px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .encourage-heading {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .encourage-message {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text);
+      background: var(--bg);
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .encourage-ps {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .sync-status-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .sync-status-card strong {
+      color: var(--text);
+    }
+
+    .sync-helper-link {
+      color: var(--accent);
+      text-decoration: underline;
+      font-weight: 500;
+    }
+
+    .quick-pair-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: #FAF5EE;
+      border: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .quick-pair-box.show {
+      display: block;
+    }
+
+    .idea-tier-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .idea-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .idea-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .idea-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateX(2px);
+    }
+
+    .idea-text {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .idea-pick {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .grid-tooltip {
+      position: fixed;
+      z-index: 900;
+      background: #2C2520;
+      color: #FFFDF9;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      max-width: 260px;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      line-height: 1.45;
+    }
+
+    .grid-tooltip.visible { opacity: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2C2520;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1200;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1100;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-grid, .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .ratio-layout {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .grid-1000 {
+        grid-template-columns: repeat(25, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .text-input, .textarea-input, .search-input, .century-select {
+        font-size: 16px;
+      }
+      .card { padding: 18px 16px; border-radius: 18px; }
+      .outcome-grid { grid-template-columns: 1fr; }
+      .fear-grid { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+      .fear-btn { padding: 8px 2px; font-size: 11px; }
+      .search-input { width: 100%; }
+      .grid-1000 { grid-template-columns: repeat(20, 1fr); }
+      .grid-100 { gap: 4px; }
+      .cell-100 { border-radius: 6px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="gridTooltip" class="grid-tooltip"></div>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <!-- iPhone Safari Install Hint -->
+    <div id="iosInstallBanner" class="ios-install-banner">
+      <span>📱 在 iPhone 上点底部 <strong>分享按钮</strong> → <strong>添加到主屏幕</strong>，即可像原生 App 一样全屏使用！</span>
+      <button type="button" class="btn-ghost" id="dismissIosBannerBtn" aria-label="关闭提示">✕</button>
+    </div>
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>🌱 1000次勇敢挑战</h1>
+        <div class="subtitle">
+          <span>“其实也没失败那么多次，大多数都成功了。”</span>
+          <button type="button" class="nickname-pill" id="nicknameBtn" title="点击修改对你的称呼">
+            <span>致：</span><strong id="nicknameDisplay">勇敢的你</strong> <span>✎</span>
+          </button>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="syncBtn" title="管理 GitHub 私密云同步">☁️ 开启云同步</button>
+        <button type="button" class="btn btn-soft" id="openIdeasBtn">💡 抽个微灵感</button>
+        <button type="button" class="btn" id="exportBtn">⬇️ 备份</button>
+        <button type="button" class="btn" id="importBtn">⬆️ 恢复</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+    </header>
+
+    <!-- Dashboard Stats -->
+    <section class="dashboard-grid">
+      <div class="card progress-card">
+        <div>
+          <div class="section-title" style="margin-bottom: 8px;">
+            <span>我的千次旅程</span>
+            <span class="stage-badge" id="stageBadge">🌱 准备出发</span>
+          </div>
+          <div class="big-counter">
+            <span class="num" id="totalCount">0</span>
+            <span class="total">/ 1000 次</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progressPctText">总进度 0.0%</span>
+            <span id="nextMilestoneText">先完成第 1 次微小的尝试吧</span>
+          </div>
+        </div>
+
+        <div class="mini-metrics">
+          <div class="mini-metric">
+            <div class="label">🌿 成功了</div>
+            <div class="val val-success" id="statSuccess">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="label">✨ 没成 · 攒勇气</div>
+            <div class="val val-fail" id="statFail">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="label">⏳ 等待结果</div>
+            <div class="val val-pending" id="statPending">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>成功 / 失败真实比例</span>
+          <small id="decidedCountText">已出结果 0 次</small>
+        </div>
+
+        <div class="ratio-layout">
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 140 140" aria-label="成功率环形图">
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#EFE8DD" stroke-width="14"></circle>
+              <circle id="donutFailArc" cx="70" cy="70" r="54" fill="none" stroke="#D98A2B" stroke-width="14"
+                      stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="butt"
+                      style="transition: stroke-dashoffset 0.6s ease;"></circle>
+              <circle id="donutSuccessArc" cx="70" cy="70" r="54" fill="none" stroke="#3B8A6B" stroke-width="14"
+                      stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="butt"
+                      style="transition: stroke-dashoffset 0.6s ease;"></circle>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-pct" id="donutPct">--</div>
+              <div class="donut-sub">成功率</div>
+            </div>
+          </div>
+
+          <div class="ratio-bars">
+            <div class="split-bar" title="成功与失败比例条">
+              <div class="split-success" id="splitSuccessBar" style="width:0%"></div>
+              <div class="split-fail" id="splitFailBar" style="width:0%"></div>
+            </div>
+
+            <div class="ratio-legend">
+              <div class="legend-row">
+                <span class="legend-left"><span class="dot dot-success"></span>成功（做到了 / 被接纳）</span>
+                <span class="legend-val val-success" id="legendSuccess">0% · 0次</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-left"><span class="dot dot-fail"></span>失败（被拒绝 / 没成，但去了）</span>
+                <span class="legend-val val-fail" id="legendFail">0% · 0次</span>
+              </div>
+              <div class="legend-row" id="legendPendingRow" style="display:none;">
+                <span class="legend-left"><span class="dot dot-pending"></span>待揭晓（暂不计入比例）</span>
+                <span class="legend-val val-pending" id="legendPending">0次</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reality-box" id="realityBox">
+          写下你的第 1 次挑战吧！不管最后是成功还是失败，只要迈出这一步，进度就会 <strong>+1</strong>。让我们一起用真实数据看看：世界到底有多温柔。
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Action + 1000 Grid Wall -->
+    <section class="main-grid">
+      <div class="card">
+        <div class="section-title">
+          <span id="formHeading">✍️ 记录一次勇敢挑战</span>
+          <small id="nextNumberHint">即将点亮第 #1 格</small>
+        </div>
+
+        <form id="challengeForm">
+          <input type="hidden" id="editingId" value="" />
+
+          <div class="form-group">
+            <label class="form-label" for="titleInput">
+              <span>我刚刚挑战了什么？</span>
+              <span class="hint">再小的一步也算数</span>
+            </label>
+            <div class="title-row">
+              <input type="text" id="titleInput" class="text-input"
+                     placeholder="例如：主动问店员今天有什么推荐 / 向老师提了一个问题"
+                     maxlength="120" required />
+              <button type="button" class="btn" id="randomIdeaBtn" title="随机填入一个微挑战灵感">🎲 灵感</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>属于哪一类？</span>
+              <span class="hint">可选</span>
+            </div>
+            <div class="chip-group" id="categoryChips">
+              <button type="button" class="chip active" data-cat="日常小事">日常小事</button>
+              <button type="button" class="chip" data-cat="社交表达">社交表达</button>
+              <button type="button" class="chip" data-cat="学习工作">学习工作</button>
+              <button type="button" class="chip" data-cat="争取机会">争取机会</button>
+              <button type="button" class="chip" data-cat="拒绝讨好">拒绝讨好</button>
+              <button type="button" class="chip" data-cat="突破舒适圈">突破舒适圈</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>行动前有多紧张？</span>
+              <span class="hint" id="fearLabelHint">有一点点紧张，但迈出了脚</span>
+            </div>
+            <div class="fear-grid" id="fearGrid">
+              <button type="button" class="fear-btn" data-fear="1"><span class="emoji">😌</span><span>还好</span></button>
+              <button type="button" class="fear-btn active" data-fear="2"><span class="emoji">🫣</span><span>有点怂</span></button>
+              <button type="button" class="fear-btn" data-fear="3"><span class="emoji">💓</span><span>心跳快</span></button>
+              <button type="button" class="fear-btn" data-fear="4"><span class="emoji">😰</span><span>很紧张</span></button>
+              <button type="button" class="fear-btn" data-fear="5"><span class="emoji">🔥</span><span>吓坏了</span></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>这次的结果是？</span>
+              <span class="hint">无论哪种，都计入 1000 次！</span>
+            </div>
+            <div class="outcome-grid" id="outcomeGrid">
+              <button type="button" class="outcome-btn active" data-status="success">
+                <span class="o-icon">🌿</span>
+                <span class="o-title">成功了！</span>
+                <span class="o-sub">做到了 / 没被拒</span>
+              </button>
+              <button type="button" class="outcome-btn" data-status="fail">
+                <span class="o-icon">✨</span>
+                <span class="o-title">没成，但去了</span>
+                <span class="o-sub">被拒绝 · 攒下勇气</span>
+              </button>
+              <button type="button" class="outcome-btn" data-status="pending">
+                <span class="o-icon">⏳</span>
+                <span class="o-title">还在等结果</span>
+                <span class="o-sub">之后回来揭晓</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="noteInput">
+              <span>真实发生了什么 / 一句话感受</span>
+              <span class="hint">选填 · 留给未来的自己看</span>
+            </label>
+            <textarea id="noteInput" class="textarea-input"
+                      placeholder="比如：本来以为对方会不耐烦，结果她笑得很温柔，还多送了我一张贴纸…"></textarea>
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="btn btn-primary" id="submitBtn">✨ 记下这次勇敢，领取鼓励</button>
+            <button type="button" class="btn" id="cancelEditBtn" style="display:none;">取消编辑</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 10px;">
+          <span>🗺️ 千次勇气图鉴</span>
+          <small id="wallHint">点击已点亮的格子可查看详情</small>
+        </div>
+
+        <div class="wall-controls">
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" data-view="100">当前百格</button>
+            <button type="button" class="seg-btn" data-view="1000">全景 1000 格</button>
+          </div>
+          <select id="centurySelect" class="century-select" aria-label="选择百格区间"></select>
+        </div>
+
+        <div id="gridWall"></div>
+
+        <div class="wall-footer">
+          <div class="wall-legend">
+            <span><i class="dot dot-success"></i>成功</span>
+            <span><i class="dot dot-fail"></i>没成 · 勇敢尝试</span>
+            <span><i class="dot dot-pending"></i>待揭晓</span>
+          </div>
+          <span id="wallSummary">已点亮 0 格</span>
+        </div>
+
+        <div class="trend-box" id="trendBox" style="display:none;">
+          <div class="trend-header">
+            <span>📈 累计成功率变化曲线</span>
+            <span id="trendNote"></span>
+          </div>
+          <svg class="trend-svg" id="trendSvg" viewBox="0 0 420 82" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Timeline -->
+    <section class="card">
+      <div class="history-header">
+        <div class="section-title" style="margin-bottom: 0;">
+          <span>📖 我的勇敢足迹</span>
+          <small id="historyCountText">共 0 条记录</small>
+        </div>
+
+        <div class="filter-bar">
+          <div class="seg-control" id="statusFilter">
+            <button type="button" class="seg-btn active" data-filter="all">全部</button>
+            <button type="button" class="seg-btn" data-filter="success">成功</button>
+            <button type="button" class="seg-btn" data-filter="fail">没成 · 勇气</button>
+            <button type="button" class="seg-btn" data-filter="pending">待揭晓</button>
+          </div>
+          <input type="search" id="searchInput" class="search-input" placeholder="搜索挑战或感受..." />
+        </div>
+      </div>
+
+      <div id="entryList" class="entry-list"></div>
+    </section>
+  </div>
+
+  <!-- GitHub Private Gist Sync Modal -->
+  <div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="section-title" style="margin-bottom: 12px;">
+        <span id="syncModalTitle">☁️ GitHub 私密云同步（iPhone & 电脑）</span>
+        <button type="button" class="btn-ghost" id="closeSyncBtn" style="font-size: 18px;">✕</button>
+      </div>
+
+      <div class="sync-status-card" id="syncStatusDetail">
+        数据保存在你自己的 <strong>GitHub 私密 Gist</strong> 里（仅自己可见，永久免费且永不休眠）。首次连接会自动创建私密存档，iPhone 和电脑填同一个 Token 即可自动双向合并同步。
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="tokenInput">
+          <span>GitHub Token（仅需勾选 gist 权限）</span>
+          <a class="sync-helper-link" href="https://github.com/settings/tokens/new?scopes=gist&description=1000-courage-sync" target="_blank" rel="noopener">一键去生成 ↗</a>
+        </label>
+        <input type="password" id="tokenInput" class="text-input" placeholder="粘贴你的 ghp_... 或 github_pat_... Token" autocomplete="off" />
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+          💡 点右上角「一键去生成」，把 Expiration 选为 <strong>No expiration</strong>（或自定义期限），确认勾选 <strong>gist</strong> 后点底部 Generate token 复制过来即可。Token 只保存在你自己的设备里。
+        </div>
+      </div>
+
+      <div class="quick-pair-box" id="quickPairBox">
+        <div style="font-weight:600;color:var(--text);margin-bottom:6px;">📱 一键同步到 iPhone（免手动粘贴长 Token）</div>
+        <div style="margin-bottom:8px;">点下方按钮复制专属配对链接，发到自己的微信「文件传输助手」或备忘录，在 iPhone Safari 打开即可自动绑定（含个人密钥，切勿转发给他人）。</div>
+        <button type="button" class="btn btn-soft" id="copyPairLinkBtn" style="width:100%;">🔗 复制 iPhone 一键配对链接</button>
+      </div>
+
+      <div class="modal-actions" style="justify-content: flex-end; margin-top: 16px;">
+        <button type="button" class="btn" id="disconnectSyncBtn" style="display:none; color:#B64232;">断开同步</button>
+        <button type="button" class="btn btn-primary" id="saveAndSyncBtn">保存并立即同步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encouragement Modal -->
+  <div class="modal-backdrop" id="encourageModal" role="dialog" aria-modal="true" aria-labelledby="encourageHeading">
+    <div class="modal-card encourage-modal">
+      <div class="encourage-badge" id="encourageBadge">第 #1 次挑战</div>
+      <div class="encourage-emoji" id="encourageEmoji">🎉</div>
+      <h2 class="encourage-heading" id="encourageHeading">你迈出了最勇敢的一步！</h2>
+      <div class="encourage-message" id="encourageMessage"></div>
+      <div class="encourage-ps" id="encouragePs"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="rerollEncourageBtn">💌 再听一句鼓励</button>
+        <button type="button" class="btn btn-primary" id="closeEncourageBtn">收进心里，继续生活 ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspiration Bank Modal -->
+  <div class="modal-backdrop" id="ideasModal" role="dialog" aria-modal="true" aria-labelledby="ideasTitle">
+    <div class="modal-card">
+      <div class="section-title" style="margin-bottom: 12px;">
+        <span id="ideasTitle">💡 勇气急救箱 · 微挑战灵感</span>
+        <button type="button" class="btn-ghost" id="closeIdeasBtn" style="font-size: 18px;">✕</button>
+      </div>
+      <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
+        害怕的时候，不需要做惊天动地的大事。挑一件今天刚好够得着的小事去试一下，就是一次完整的挑战。
+      </p>
+      <div class="idea-tier-tabs" id="ideaTierTabs">
+        <button type="button" class="chip active" data-tier="1">🌱 极小一步</button>
+        <button type="button" class="chip" data-tier="2">🌤️ 轻轻突破</button>
+        <button type="button" class="chip" data-tier="3">🚀 勇敢一跃</button>
+      </div>
+      <div class="idea-list" id="ideaList"></div>
+    </div>
+  </div>
+
+  <!-- Nickname Modal -->
+  <div class="modal-backdrop" id="nicknameModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="section-title">
+        <span>✨ 希望我怎么称呼你？</span>
+        <button type="button" class="btn-ghost" id="closeNicknameBtn" style="font-size: 18px;">✕</button>
+      </div>
+      <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
+        每次你完成挑战，我会用这个称呼来鼓励你。
+      </p>
+      <input type="text" id="nicknameInput" class="text-input" placeholder="输入昵称（留空则为「勇敢的你」）" maxlength="20" />
+      <div class="modal-actions" style="margin-top: 16px; justify-content: flex-end;">
+        <button type="button" class="btn" id="cancelNicknameBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="saveNicknameBtn">保存称呼</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'courage_1000_challenges_v1';
+      const GH_TOKEN_KEY = 'courage_1000_gh_token_v1';
+      const GH_GIST_ID_KEY = 'courage_1000_gh_gist_id_v1';
+      const LAST_SYNC_KEY = 'courage_1000_last_sync_v1';
+      const IOS_BANNER_DISMISSED_KEY = 'courage_1000_ios_banner_dismissed';
+      const GIST_FILENAME = 'courage-1000-data.json';
+      const GIST_DESCRIPTION = '1000次勇敢挑战 · 个人私密云同步数据（请勿删除）';
+      const GOAL = 1000;
+      const CIRCUMFERENCE = 2 * Math.PI * 54;
+      const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
+
+      const FEAR_META = {
+        1: { emoji: '😌', short: '还好', desc: '轻松自然，但依然值得记录' },
+        2: { emoji: '🫣', short: '有点怂', desc: '有一点点紧张，但迈出了脚' },
+        3: { emoji: '💓', short: '心跳快', desc: '心跳明显加速，依然去做了' },
+        4: { emoji: '😰', short: '很紧张', desc: '非常紧张，战胜了内心的退缩' },
+        5: { emoji: '🔥', short: '吓坏了', desc: '明明害怕极了，还是硬着头皮上了！' }
+      };
+
+      const STAGES = [
+        { min: 0,    label: '🌱 准备出发' },
+        { min: 1,    label: '🌿 破土萌芽' },
+        { min: 10,   label: '🌤️ 微光初现' },
+        { min: 30,   label: '🧭 勇气学徒' },
+        { min: 60,   label: '🪁 轻盈起飞' },
+        { min: 100,  label: '🔥 百次突破者' },
+        { min: 250,  label: '🌟 无畏探索者' },
+        { min: 500,  label: '🏔️ 半程山巅' },
+        { min: 800,  label: '🌊 笃定行者' },
+        { min: 1000, label: '👑 千次传奇' }
+      ];
+
+      const MILESTONES = [1, 3, 5, 10, 20, 30, 50, 100, 150, 200, 300, 500, 750, 1000];
+
+      const MILESTONE_MESSAGES = {
+        1:   '从 0 到 1，是整段 1000 次旅程里最难、也最了不起的一步！很多人心里想了一百次，却从未按下开始键，而你今天真的做到了。',
+        3:   '你已经完成了第 3 次挑战！这不是一时兴起，你正在亲手为自己建立一种全新的习惯：哪怕紧张，也先去试试看。',
+        5:   '第 5 次达成！回头看看刚打开这个页面时犹豫的自己，是不是已经悄悄多了一点底气？',
+        10:  '🎉 突破两位数啦——第 10 次勇敢挑战！十次行动足以证明：你比自己以为的更有力量，也比想象中更能接住各种结果。',
+        20:  '第 20 次！勇气不是天生的性格，而是像肌肉一样练出来的——你已经完成了 20 组实打实的「勇气深蹲」。',
+        30:  '30 次勇敢记录！很多时候，大脑只是习惯性把未知画成怪兽，而你已经亲自推开 30 次门去验证真相了。',
+        50:  '🌟 50 次里程碑！你攒下的不只是数字，还有 50 份真实的人生经验。现在的你，已经远比 50 次前更舒展、更自由。',
+        100: '🏆 整整 100 次！！你点亮了第一整块「百格勇气图鉴」！十分之一的路已经走完，愿你为自己热烈鼓掌。',
+        150: '✨ 150 次达成！突破一百之后没有停下，而是继续稳稳往前走，这份持续的温柔与韧性真的太难得了！',
+        200: '200 次挑战达成！如今的你面对想做的事，是不是已经少了很多内耗，多了几分「大不了去试一下」的松弛？',
+        300: '300 次！你用行动把自己活成了一个敢于主动出击的人。世界一直在回应勇敢的敲门声。',
+        500: '🏔️ 500 / 1000，半程达成！你已经完成了无数人觉得不可能的坚持。剩下的 500 次，会走得越来越从容。',
+        750: '750 次勇敢！距离千次传奇只有最后四分之一。回头望去，满屏的色彩都是你亲手赢回来的底气。',
+        1000:'👑 1000 / 1000，圆满达成！！曾经觉得自己「不太有勇气」的你，竟然真的走完了整整一千次挑战。无论结果如何，你早已变成了那个闪闪发光、无所畏惧的大人！'
+      };
+
+      const ENCOURAGEMENTS = {
+        successHighFear: [
+          '明明紧张到心跳加速，你还是推开了那扇门，而且——成功了！请好好记住这一刻：恐惧只是大脑发出的警报，并不是未来的预告。',
+          '带着害怕去做并且做到了，这比毫不费力地成功酷一百倍！你刚刚亲手打败了脑海里那些「万一不行怎么办」的念头。',
+          '你看！你最担心的坏结果根本没有发生。每一次在高度紧张中收获成功，都是在悄悄改写你对世界的信任感。',
+          '手心出汗也能走上场，还赢下了这一局！你真的很有韧性，请允许自己骄傲地开心一整天。',
+          '很多人等到「不害怕了」才行动，结果一直留在原地；而你带着害怕往前走，居然把事情做成了！太为你高兴了。',
+          '这一格绿色格外珍贵，因为它是你顶着压力亲手点亮的。下次再觉得「我肯定不行」时，记得回来翻看这一次！',
+          '你刚刚证明了一件特别重要的事：紧张不会毁掉你，反而见证了你的认真与勇敢。恭喜你拿下这次漂亮的成功！',
+          '深呼吸，感受一下完成后的轻松感吧！原来跨过那道心理门槛之后，门外吹来的风是温暖的。'
+        ],
+        successNormal: [
+          '又一次成功！你看，当你真的伸出手去尝试，很多事情其实顺理成章就会为你让路。',
+          '太棒了！请把这次小小的胜利存进你的「自信银行」，它会在以后你需要底气的时候，给你源源不断的利息。',
+          '世界再一次温柔地接住了你的主动。愿你越来越相信：你值得被回应、被看见、被善待。',
+          '轻盈又笃定的一步！成功不需要每一次都惊天动地，就是这样一次次日常的「我试了，我成了」，拼出了有底气的人生。',
+          '恭喜你点亮一格新绿！每一个好结果都在悄悄告诉你：别低估自己，你本来就可以做到很多事。',
+          '行动永远是化解焦虑最好的解药。你没有停在空想里，而是实实在在地拿到了一次漂亮的结果！',
+          '真好呀！原来你担心的刁难、尴尬或拒绝，大多数时候都只是虚惊一场。继续保持这份好奇和勇气吧！',
+          '为你鼓掌！这一刻的顺利，是对你鼓起勇气迈出第一步最好的嘉奖。',
+          '又积累了一次正向反馈！大脑正在慢慢学会一件事：主动去争取，其实是一件很安全、很爽的事情。',
+          '漂亮！不管这件事在别人眼里是大是小，对你而言，它都是实实在在向前走了一步。'
+        ],
+        failHighFear: [
+          '先抱抱你！明明那么害怕，你还是站上场去试了——单凭这一点，今天的你就已经赢了 99% 选择退缩的瞬间。',
+          '虽然结果没有如愿，但请低头看看现在的自己：你完好无损，天也没有塌下来！原来你最怕的「失败」，也不过如此。',
+          '这一格暖金色是勇气勋章！带着强烈的恐惧去直面拒绝，是最顶级的脱敏训练。你的心理能量刚刚悄悄升级了！',
+          '没关系，真的没关系。你已经做了自己能控制的全部——鼓起勇气去尝试；至于结果，就交给概率和时间吧。',
+          '谢谢你没有在害怕的时候转身逃跑。结果虽然没成，但你向自己证明了：就算被拒绝，我也能稳稳接住自己。',
+          '你知道吗？很多真正强大的人，都不是从不失败，而是像今天的你一样，颤抖着声音也把想说的话说了出来。太勇敢了！',
+          '这次没成不是你的错，更不是你不够好。你已经直面了自己最紧张的时刻，接下来的一切只会越来越容易。',
+          '为你感到由衷的骄傲！在最想打退堂鼓的时刻选择了上场，这份勇气比任何一次轻松的成功都更有含金量。'
+        ],
+        failNormal: [
+          '恭喜你收集到一次珍贵的「勇敢尝试」！在 1000 次挑战里，每一次没成同样让进度 +1——只要上场，你就没有输。',
+          '被拒绝或没做成，从来不是对你的否定，只是对方恰好不合适、或者时机还没到。拍拍灰，你的勇气值已经稳稳 +1！',
+          '太酷了！你又帮自己做了一次「失败并不可怕」的真人实验。实验结论：哪怕没成，生活依然继续，而你变得更淡定了。',
+          '没关系呀！1000 次挑战本来就包含被拒和扑空。把这次当成免费收集的一条经验线索，下一格说不定就是惊喜。',
+          '其实大多数人连「被拒绝的资格」都没有，因为他们根本不敢开口。而你真的去问了、去做了，已经很厉害了！',
+          '这一格温暖的琥珀色，记录着你敢于直面不确定性的瞬间。允许事情不成，是一个人走向松弛和强大的开始。',
+          '别责怪自己，更别否定自己。能够坦然记录下一次「没成」，说明你已经不再把一次结果等同于自己的全部价值。',
+          '每一次扑空，都在把「害怕丢脸」的紧箍咒松开一点点。继续往前走吧，风会把更好的结果吹到你面前。',
+          '试过但没成，远胜过从未试过而反复遗憾。今晚可以安心睡个好觉，因为你今天真的尽力去生活了！',
+          '哇，进度又向前跳了一格！谢谢你诚实地去碰撞这个世界，每一次回声都在帮你变得更敏锐、更勇敢。'
+        ],
+        pending: [
+          '把球发出去的那一刻，你其实就已经完成了最难的 90%！剩下的交给时间，现在先为敢于出手的自己点个赞吧。',
+          '等待结果的日子可能会有点忐忑，但请记住：无论最后答案是什么，你已经赢过了那个犹豫不决的昨天。',
+          '好样的！先别去反复预演最坏的结局，去喝杯水、做点开心的事。等消息落地时，记得回来点亮它！',
+          '迈出第一步本身就是胜利！你已经种下了一颗种子，接下来就安心等它发芽吧。',
+          '很多人卡在「发不发出去」「要不要报名」这一关就耗尽了力气，而你已经利落地完成了行动。太棒了！',
+          '不管接下来收到的是「好呀」还是「抱歉」，你都已经为自己争取过一次机会了。你做得非常好！'
+        ]
+      };
+
+      const IDEA_BANK = {
+        1: [
+          { title: '点奶茶或咖啡时，微笑着问店员「今天有什么推荐吗？」', cat: '日常小事' },
+          { title: '给一位很久没联系的朋友发一条真诚的问候消息', cat: '社交表达' },
+          { title: '对快递员、保安或收银员认真看着眼睛说一句「谢谢，辛苦了」', cat: '日常小事' },
+          { title: '走进一家平时路过但不太敢进去逛的店，哪怕什么都不买', cat: '突破舒适圈' },
+          { title: '在餐厅主动向服务员要一杯温水、纸巾或调料', cat: '日常小事' },
+          { title: '真心夸奖身边一个人的穿搭、发型或某个小细节', cat: '社交表达' },
+          { title: '结账时礼貌问一句「请问现在有什么优惠或满减吗？」', cat: '日常小事' },
+          { title: '发一条真实的小日常或朋友圈，发完不反复检查点赞', cat: '社交表达' },
+          { title: '一个人去吃一顿平时觉得「好像要结伴才敢去」的饭', cat: '突破舒适圈' },
+          { title: '下班或放学换一条从未走过的路，探索一个小角落', cat: '日常小事' }
+        ],
+        2: [
+          { title: '在课堂、会议或群聊里，主动提出一个问题或分享一个小想法', cat: '学习工作' },
+          { title: '温和而清晰地拒绝一件自己其实不想做的小事', cat: '拒绝讨好' },
+          { title: '向一位老师、前辈或欣赏的人发消息请教一个具体问题', cat: '学习工作' },
+          { title: '遇到餐食或商品有明显瑕疵时，礼貌提出更换或反馈', cat: '拒绝讨好' },
+          { title: '主动约一位有点好感但还不算特别熟的朋友喝咖啡或吃饭', cat: '社交表达' },
+          { title: '对那件拖延了很久的事，定个 15 分钟闹钟立刻动手开头', cat: '学习工作' },
+          { title: '发出一封让你有点紧张的邮件或私信，说出你的需求', cat: '争取机会' },
+          { title: '在小组或团队中，主动认领一个小任务或第一个发言', cat: '学习工作' },
+          { title: '当被告知「不行」时，礼貌地多问一句「还有别的替代方案吗？」', cat: '争取机会' },
+          { title: '主动向朋友或同事求助一件你平时硬扛着的小忙', cat: '社交表达' }
+        ],
+        3: [
+          { title: '申请一个你觉得「我可能够不上」的机会、岗位、项目或活动', cat: '争取机会' },
+          { title: '在多人面前完成一次公开分享、发言或自我介绍', cat: '突破舒适圈' },
+          { title: '把自己的作品、笔记或想法公开发布出去，接受真实反馈', cat: '突破舒适圈' },
+          { title: '提出一个合理但让你心跳加速的请求（如争取资源、谈判或改期）', cat: '争取机会' },
+          { title: '向重要的人坦诚说出你一直憋在心里的真实感受或边界', cat: '拒绝讨好' },
+          { title: '报名参加一个完全陌生的线下活动、工作坊或兴趣小组', cat: '突破舒适圈' },
+          { title: '面对曾经失败过一次的事情，鼓起勇气再去尝试第二次', cat: '突破舒适圈' },
+          { title: '主动认识一位你很欣赏但素未谋面的行业前辈或创作者', cat: '社交表达' },
+          { title: '独立搞定一件你一直觉得「自己肯定弄不好」的棘手事务', cat: '学习工作' },
+          { title: '明确说出一个稍微大胆一点的目标，并立刻完成它的第一步', cat: '争取机会' }
+        ]
+      };
+
+      // Persisted state
+      let state = {
+        version: 1,
+        nickname: '',
+        nicknameUpdatedAt: '1970-01-01T00:00:00.000Z',
+        entries: [],
+        deletedIds: {}
+      };
+
+      let syncState = {
+        token: '',
+        gistId: '',
+        status: 'unconfigured', // 'unconfigured' | 'syncing' | 'synced' | 'offline' | 'error'
+        lastSyncedAt: null,
+        errorMessage: '',
+        inFlight: false,
+        pendingAgain: false
+      };
+
+      let ui = {
+        selectedCategory: '日常小事',
+        selectedFear: 2,
+        selectedStatus: 'success',
+        wallView: '100',
+        selectedCentury: 0,
+        filterStatus: 'all',
+        searchQuery: '',
+        ideaTier: 1,
+        lastEncouragedEntryId: null,
+        recentMsgMap: {}
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toTime(iso) {
+        const t = Date.parse(iso || '');
+        return Number.isNaN(t) ? 0 : t;
+      }
+
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== 'object') {
+          return {
+            version: 1,
+            nickname: '',
+            nicknameUpdatedAt: '1970-01-01T00:00:00.000Z',
+            entries: [],
+            deletedIds: {}
+          };
+        }
+        return {
+          version: 1,
+          nickname: typeof raw.nickname === 'string' ? raw.nickname.slice(0, 30) : '',
+          nicknameUpdatedAt: typeof raw.nicknameUpdatedAt === 'string'
+            ? raw.nicknameUpdatedAt
+            : '1970-01-01T00:00:00.000Z',
+          entries: Array.isArray(raw.entries) ? raw.entries : [],
+          deletedIds: raw.deletedIds && typeof raw.deletedIds === 'object' && !Array.isArray(raw.deletedIds)
+            ? raw.deletedIds
+            : {}
+        };
+      }
+
+      // Conflict-free bidirectional merge (safe across offline iPhone + PC!)
+      function mergeStates(cloudRaw, localRaw) {
+        const cloud = normalizeState(cloudRaw);
+        const local = normalizeState(localRaw);
+
+        const deletedIds = { ...cloud.deletedIds };
+        for (const [id, ts] of Object.entries(local.deletedIds)) {
+          if (!deletedIds[id] || toTime(ts) > toTime(deletedIds[id])) {
+            deletedIds[id] = ts;
+          }
+        }
+
+        const entryMap = new Map();
+        const ingest = (list) => {
+          for (const item of list) {
+            if (!item || typeof item.id !== 'string' || !item.id) continue;
+            const itemTime = toTime(item.updatedAt || item.createdAt);
+            const existing = entryMap.get(item.id);
+            if (!existing || itemTime > toTime(existing.updatedAt || existing.createdAt)) {
+              entryMap.set(item.id, {
+                id: item.id,
+                title: typeof item.title === 'string' ? item.title.slice(0, 200) : '',
+                category: typeof item.category === 'string' ? item.category.slice(0, 40) : '日常小事',
+                fearLevel: Math.min(5, Math.max(1, Number(item.fearLevel) || 2)),
+                status: ['success', 'fail', 'pending'].includes(item.status) ? item.status : 'success',
+                note: typeof item.note === 'string' ? item.note.slice(0, 2000) : '',
+                encouragement: typeof item.encouragement === 'string' ? item.encouragement.slice(0, 1000) : '',
+                createdAt: item.createdAt || new Date().toISOString(),
+                resolvedAt: item.resolvedAt || null,
+                updatedAt: item.updatedAt || item.createdAt || new Date().toISOString()
+              });
+            }
+          }
+        };
+
+        ingest(cloud.entries);
+        ingest(local.entries);
+
+        const mergedEntries = [];
+        for (const [id, entry] of entryMap.entries()) {
+          const delTime = toTime(deletedIds[id]);
+          const entryTime = toTime(entry.updatedAt || entry.createdAt);
+          if (delTime && delTime >= entryTime) continue;
+          mergedEntries.push(entry);
+        }
+
+        mergedEntries.sort((a, b) => toTime(a.createdAt) - toTime(b.createdAt));
+
+        const useLocalNick = toTime(local.nicknameUpdatedAt) > toTime(cloud.nicknameUpdatedAt);
+
+        return {
+          version: 1,
+          nickname: useLocalNick ? local.nickname : cloud.nickname,
+          nicknameUpdatedAt: useLocalNick ? local.nicknameUpdatedAt : cloud.nicknameUpdatedAt,
+          entries: mergedEntries,
+          deletedIds
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.entries)) {
+              state = {
+                version: 1,
+                nickname: typeof parsed.nickname === 'string' ? parsed.nickname : '',
+                nicknameUpdatedAt: typeof parsed.nicknameUpdatedAt === 'string'
+                  ? parsed.nicknameUpdatedAt
+                  : (parsed.nickname ? new Date().toISOString() : '1970-01-01T00:00:00.000Z'),
+                entries: parsed.entries.map((e) => ({
+                  ...e,
+                  updatedAt: e.updatedAt || e.createdAt || new Date().toISOString()
+                })),
+                deletedIds: parsed.deletedIds && typeof parsed.deletedIds === 'object' ? parsed.deletedIds : {}
+              };
+            }
+          }
+          syncState.token = localStorage.getItem(GH_TOKEN_KEY) || '';
+          syncState.gistId = localStorage.getItem(GH_GIST_ID_KEY) || '';
+          syncState.lastSyncedAt = localStorage.getItem(LAST_SYNC_KEY) || null;
+        } catch (e) {
+          console.error('Failed to load localStorage:', e);
+        }
+
+        // Check one-click iPhone pairing hash (#gh_token=...) and wipe it immediately from URL
+        if (location.hash && location.hash.includes('gh_token=')) {
+          try {
+            const params = new URLSearchParams(location.hash.slice(1));
+            const hashToken = (params.get('gh_token') || '').trim();
+            const hashGist = (params.get('gist_id') || '').trim();
+            if (hashToken) {
+              syncState.token = hashToken;
+              localStorage.setItem(GH_TOKEN_KEY, hashToken);
+              if (hashGist) {
+                syncState.gistId = hashGist;
+                localStorage.setItem(GH_GIST_ID_KEY, hashGist);
+              }
+            }
+            history.replaceState(null, '', location.pathname + location.search);
+          } catch (e) {
+            console.warn('Hash parse skipped:', e);
+          }
+        }
+
+        if (syncState.token) {
+          syncState.status = navigator.onLine ? 'synced' : 'offline';
+        } else {
+          syncState.status = 'unconfigured';
+        }
+
+        ui.selectedCentury = Math.min(9, Math.floor(Math.max(0, state.entries.length - 1) / 100));
+      }
+
+      function saveState(triggerCloud = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('保存失败，请检查浏览器存储空间');
+        }
+        if (triggerCloud && syncState.token) {
+          syncWithGitHubGist({ silent: true });
+        }
+      }
+
+      // GitHub Private Gist Sync Engine (works directly from browser with full CORS!)
+      function ghHeaders(token) {
+        return {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+      }
+
+      async function findOrLoadGist(token, knownGistId) {
+        // 1. Try known gistId first
+        if (knownGistId) {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(knownGistId)}`, {
+            headers: ghHeaders(token),
+            cache: 'no-store'
+          });
+          if (res.ok) {
+            const gist = await res.json();
+            if (gist && gist.files && gist.files[GIST_FILENAME]) {
+              return gist;
+            }
+          } else if (res.status === 401 || res.status === 403) {
+            throw new Error('GitHub Token 无效或缺少 gist 权限，请重新检查');
+          }
+        }
+
+        // 2. Auto-discover existing secret gist containing courage-1000-data.json
+        const listRes = await fetch('https://api.github.com/gists?per_page=100', {
+          headers: ghHeaders(token),
+          cache: 'no-store'
+        });
+        if (!listRes.ok) {
+          if (listRes.status === 401 || listRes.status === 403) {
+            throw new Error('GitHub Token 无效或未勾选 gist 权限');
+          }
+          throw new Error(`连接 GitHub 失败（HTTP ${listRes.status}）`);
+        }
+        const gists = await listRes.json();
+        const found = Array.isArray(gists)
+          ? gists.find((g) => g && g.files && Object.prototype.hasOwnProperty.call(g.files, GIST_FILENAME))
+          : null;
+
+        if (!found) return null;
+
+        // Fetch full gist content
+        const detailRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(found.id)}`, {
+          headers: ghHeaders(token),
+          cache: 'no-store'
+        });
+        if (!detailRes.ok) {
+          throw new Error(`读取云端存档失败（HTTP ${detailRes.status}）`);
+        }
+        return await detailRes.json();
+      }
+
+      async function extractGistData(gist) {
+        const file = gist && gist.files && gist.files[GIST_FILENAME];
+        if (!file) return null;
+        let text = file.content || '';
+        if (file.truncated && file.raw_url) {
+          const rawRes = await fetch(file.raw_url, { cache: 'no-store' });
+          if (rawRes.ok) text = await rawRes.text();
+        }
+        try {
+          return JSON.parse(text);
+        } catch {
+          return null;
+        }
+      }
+
+      async function syncWithGitHubGist({ silent = false, tokenOverride = null } = {}) {
+        const token = tokenOverride !== null ? tokenOverride : syncState.token;
+        if (!token) return false;
+
+        if (!navigator.onLine) {
+          syncState.status = 'offline';
+          renderSyncButton();
+          if (!silent) showToast('当前离线，记录已保存在本机，联网后会自动同步');
+          return false;
+        }
+
+        if (syncState.inFlight) {
+          syncState.pendingAgain = true;
+          return false;
+        }
+
+        syncState.inFlight = true;
+        syncState.status = 'syncing';
+        syncState.errorMessage = '';
+        renderSyncButton();
+
+        try {
+          const existingGist = await findOrLoadGist(token, tokenOverride ? '' : syncState.gistId);
+
+          let merged;
+          let gistId;
+
+          if (!existingGist) {
+            // Create brand new SECRET (private) gist
+            merged = normalizeState(state);
+            const createRes = await fetch('https://api.github.com/gists', {
+              method: 'POST',
+              headers: ghHeaders(token),
+              body: JSON.stringify({
+                description: GIST_DESCRIPTION,
+                public: false,
+                files: {
+                  [GIST_FILENAME]: {
+                    content: JSON.stringify(merged, null, 2)
+                  }
+                }
+              })
+            });
+            if (!createRes.ok) {
+              const errData = await createRes.json().catch(() => ({}));
+              throw new Error(errData.message || `创建私密存档失败（HTTP ${createRes.status}）`);
+            }
+            const created = await createRes.json();
+            gistId = created.id;
+          } else {
+            gistId = existingGist.id;
+            const cloudData = await extractGistData(existingGist);
+            const cloudJsonBefore = JSON.stringify(normalizeState(cloudData));
+            merged = mergeStates(cloudData, state);
+            const mergedJson = JSON.stringify(merged);
+
+            if (mergedJson !== cloudJsonBefore) {
+              const patchRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+                method: 'PATCH',
+                headers: ghHeaders(token),
+                body: JSON.stringify({
+                  description: GIST_DESCRIPTION,
+                  files: {
+                    [GIST_FILENAME]: {
+                      content: JSON.stringify(merged, null, 2)
+                    }
+                  }
+                })
+              });
+              if (!patchRes.ok) {
+                const errData = await patchRes.json().catch(() => ({}));
+                throw new Error(errData.message || `写入云端失败（HTTP ${patchRes.status}）`);
+              }
+            }
+          }
+
+          state = merged;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+          syncState.token = token;
+          syncState.gistId = gistId;
+          syncState.lastSyncedAt = new Date().toISOString();
+          syncState.status = 'synced';
+          localStorage.setItem(GH_TOKEN_KEY, token);
+          localStorage.setItem(GH_GIST_ID_KEY, gistId);
+          localStorage.setItem(LAST_SYNC_KEY, syncState.lastSyncedAt);
+
+          renderAll();
+          renderSyncModalInfo();
+          if (!silent) showToast('☁️ 已与 GitHub 私密云端同步！');
+          return true;
+        } catch (err) {
+          syncState.status = 'error';
+          syncState.errorMessage = err.message || '网络异常，请稍后再试';
+          renderSyncButton();
+          renderSyncModalInfo();
+          if (!silent) showToast(`同步失败：${syncState.errorMessage}`);
+          return false;
+        } finally {
+          syncState.inFlight = false;
+          if (syncState.pendingAgain) {
+            syncState.pendingAgain = false;
+            syncWithGitHubGist({ silent: true });
+          }
+        }
+      }
+
+      function renderSyncButton() {
+        const btn = $('syncBtn');
+        btn.classList.remove('btn-sync-ok', 'btn-sync-warn');
+
+        if (!syncState.token) {
+          btn.textContent = '☁️ 开启云同步';
+          return;
+        }
+        if (syncState.status === 'syncing') {
+          btn.textContent = '🔄 同步中...';
+          return;
+        }
+        if (syncState.status === 'offline') {
+          btn.textContent = '📴 离线已保存';
+          btn.classList.add('btn-sync-warn');
+          return;
+        }
+        if (syncState.status === 'error') {
+          btn.textContent = '⚠️ 同步未成功';
+          btn.classList.add('btn-sync-warn');
+          return;
+        }
+        btn.textContent = '☁️ 已云同步';
+        btn.classList.add('btn-sync-ok');
+      }
+
+      function renderSyncModalInfo() {
+        const box = $('syncStatusDetail');
+        const disconnectBtn = $('disconnectSyncBtn');
+        const pairBox = $('quickPairBox');
+        $('tokenInput').value = syncState.token || '';
+        disconnectBtn.style.display = syncState.token ? 'inline-flex' : 'none';
+        pairBox.classList.toggle('show', Boolean(syncState.token && IS_HTTP));
+
+        if (!syncState.token) {
+          box.innerHTML = '数据保存在你自己的 <strong>GitHub 私密 Gist</strong> 里（仅自己可见，永久免费、永不休眠）。首次连接会自动创建存档，iPhone 和电脑使用同一个 Token 即可实时双向同步。';
+        } else if (syncState.status === 'error') {
+          box.innerHTML = `<strong style="color:#B64232;">上次同步失败：</strong>${escapeHtml(syncState.errorMessage || '请检查网络或 Token')}`;
+        } else if (syncState.status === 'offline') {
+          box.innerHTML = '当前处于<strong>离线状态</strong>。你依然可以正常记录，联网后会自动同步到你的 GitHub 私密云端。';
+        } else {
+          const timeText = syncState.lastSyncedAt ? formatDate(syncState.lastSyncedAt) : '刚刚';
+          box.innerHTML = `✅ 已开启 GitHub 私密云同步！<br>上次同步：<strong>${timeText}</strong>（共 ${state.entries.length} 条记录）`;
+        }
+      }
+
+      function checkIosInstallBanner() {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        const dismissed = localStorage.getItem(IOS_BANNER_DISMISSED_KEY) === '1';
+        if (isIOS && !isStandalone && !dismissed && IS_HTTP) {
+          $('iosInstallBanner').classList.add('show');
+        }
+      }
+
+      function registerServiceWorker() {
+        if ('serviceWorker' in navigator && IS_HTTP) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+              console.warn('SW registration skipped:', err);
+            });
+          });
+        }
+      }
+
+      function getSortedEntries() {
+        return [...state.entries].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      }
+
+      function computeStats() {
+        const sorted = getSortedEntries();
+        const total = sorted.length;
+        let success = 0;
+        let fail = 0;
+        let pending = 0;
+        let highFearDecided = 0;
+        let highFearSuccess = 0;
+
+        for (const e of sorted) {
+          if (e.status === 'success') {
+            success++;
+            if ((e.fearLevel || 2) >= 4) {
+              highFearDecided++;
+              highFearSuccess++;
+            }
+          } else if (e.status === 'fail') {
+            fail++;
+            if ((e.fearLevel || 2) >= 4) {
+              highFearDecided++;
+            }
+          } else {
+            pending++;
+          }
+        }
+
+        const decided = success + fail;
+        const successRate = decided > 0 ? Number(((success / decided) * 100).toFixed(1)) : 0;
+        const failRate = decided > 0 ? Number((100 - successRate).toFixed(1)) : 0;
+        const highFearSuccessRate = highFearDecided > 0 ? Math.round((highFearSuccess / highFearDecided) * 100) : null;
+
+        return {
+          sorted,
+          total,
+          success,
+          fail,
+          pending,
+          decided,
+          successRate,
+          failRate,
+          highFearDecided,
+          highFearSuccess,
+          highFearSuccessRate
+        };
+      }
+
+      function formatPct(num) {
+        return Number.isInteger(num) ? `${num}%` : `${num.toFixed(1)}%`;
+      }
+
+      function formatDate(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${y}-${m}-${day} ${hh}:${mm}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function pickNonRepeating(poolKey, list) {
+        const recent = ui.recentMsgMap[poolKey] || [];
+        let candidates = list.map((_, idx) => idx).filter((i) => !recent.includes(i));
+        if (candidates.length === 0) {
+          candidates = list.map((_, idx) => idx);
+          ui.recentMsgMap[poolKey] = [];
+        }
+        const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+        ui.recentMsgMap[poolKey] = [...(ui.recentMsgMap[poolKey] || []), chosenIdx].slice(-Math.min(5, list.length - 1));
+        return list[chosenIdx];
+      }
+
+      function generateEncouragement(entry, number, stats, forceRandom = false) {
+        const name = state.nickname.trim() || '勇敢的你';
+        const isHighFear = (entry.fearLevel || 2) >= 4;
+
+        let emoji = '🌿';
+        let heading = `${name}，你又成功了一次！`;
+        let badgeText = `第 #${number} 次挑战 · 成功`;
+        let badgeStyle = 'background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border);';
+        let message = '';
+
+        if (!forceRandom && MILESTONE_MESSAGES[number]) {
+          emoji = number >= 100 ? '🏆' : '🎉';
+          heading = number === 1
+            ? `${name}，第 1 次勇敢达成！`
+            : `${name}，解锁第 ${number} 次里程碑！`;
+          message = MILESTONE_MESSAGES[number];
+          if (entry.status === 'fail') {
+            badgeText = `第 #${number} 次挑战 · 勇敢尝试`;
+            badgeStyle = 'background: var(--fail-bg); color: #A86414; border: 1px solid var(--fail-border);';
+          } else if (entry.status === 'pending') {
+            badgeText = `第 #${number} 次挑战 · 迈出第一步`;
+            badgeStyle = 'background: var(--pending-bg); color: var(--pending); border: 1px solid var(--pending-border);';
+          }
+        } else if (!forceRandom && entry.status === 'fail' && stats.fail === 1) {
+          emoji = '🏅';
+          heading = `${name}，解锁第 1 次「勇敢试错」勋章！`;
+          badgeText = `第 #${number} 次挑战 · 珍贵经验`;
+          badgeStyle = 'background: var(--fail-bg); color: #A86414; border: 1px solid var(--fail-border);';
+          message = '恭喜你收集到人生 1000 次挑战里的第 1 次「没成」！停下来深呼吸感受一下：天没有塌下来，你依然完好无损，而且你已经比绝大多数不敢开口的人走得更远了！';
+        } else if (entry.status === 'success') {
+          emoji = isHighFear ? '🌟' : '🌿';
+          heading = isHighFear
+            ? `${name}，带着害怕也做到了！`
+            : `${name}，这次成功属于你！`;
+          badgeText = `第 #${number} 次挑战 · 成功`;
+          badgeStyle = 'background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border);';
+          message = isHighFear
+            ? pickNonRepeating('successHighFear', ENCOURAGEMENTS.successHighFear)
+            : pickNonRepeating('successNormal', ENCOURAGEMENTS.successNormal);
+        } else if (entry.status === 'fail') {
+          emoji = isHighFear ? '🔥' : '✨';
+          heading = isHighFear
+            ? `${name}，你直面了恐惧，太酷了！`
+            : `${name}，没成也很棒，勇气 +1！`;
+          badgeText = `第 #${number} 次挑战 · 没成但去了`;
+          badgeStyle = 'background: var(--fail-bg); color: #A86414; border: 1px solid var(--fail-border);';
+          message = isHighFear
+            ? pickNonRepeating('failHighFear', ENCOURAGEMENTS.failHighFear)
+            : pickNonRepeating('failNormal', ENCOURAGEMENTS.failNormal);
+        } else {
+          emoji = '🕊️';
+          heading = `${name}，发出行动就已经赢了！`;
+          badgeText = `第 #${number} 次挑战 · 等待回音`;
+          badgeStyle = 'background: var(--pending-bg); color: var(--pending); border: 1px solid var(--pending-border);';
+          message = pickNonRepeating('pending', ENCOURAGEMENTS.pending);
+        }
+
+        let ps = '';
+        if (stats.decided === 0) {
+          ps = `🌱 进度已更新：${stats.total} / ${GOAL}。等结果回来时，记得来揭晓它！`;
+        } else if (stats.successRate >= 50) {
+          ps = `📊 现实小报告：在已出结果的 ${stats.decided} 次挑战中，你有 ${stats.success} 次都成功了（成功率 ${formatPct(stats.successRate)}）——真的没失败那么多次！`;
+        } else {
+          ps = `✨ 勇气小报告：你已经攒下了 ${stats.total} / ${GOAL} 次真实行动（成功 ${stats.success} 次 · 试错 ${stats.fail} 次）。每一次试错都在替未来的成功铺路！`;
+        }
+
+        return { emoji, heading, badgeText, badgeStyle, message, ps };
+      }
+
+      function renderAll() {
+        const stats = computeStats();
+        renderHeader();
+        renderSyncButton();
+        renderDashboard(stats);
+        renderWall(stats);
+        renderTrend(stats);
+        renderHistory(stats);
+      }
+
+      function renderHeader() {
+        $('nicknameDisplay').textContent = state.nickname.trim() || '勇敢的你';
+      }
+
+      function renderDashboard(stats) {
+        $('totalCount').textContent = stats.total;
+        $('statSuccess').textContent = stats.success;
+        $('statFail').textContent = stats.fail;
+        $('statPending').textContent = stats.pending;
+
+        const pct = Math.min(100, (stats.total / GOAL) * 100);
+        $('progressFill').style.width = `${pct}%`;
+        $('progressPctText').textContent = `总进度 ${pct.toFixed(1)}%`;
+
+        let stage = STAGES[0].label;
+        for (const s of STAGES) {
+          if (stats.total >= s.min) stage = s.label;
+        }
+        $('stageBadge').textContent = stage;
+
+        const nextM = MILESTONES.find((m) => m > stats.total);
+        if (stats.total === 0) {
+          $('nextMilestoneText').textContent = '先完成第 1 次微小的尝试吧';
+        } else if (nextM) {
+          $('nextMilestoneText').textContent = `距下一个里程碑（${nextM}次）还差 ${nextM - stats.total} 次`;
+        } else {
+          $('nextMilestoneText').textContent = '🎉 你已经完成了整整 1000 次勇敢挑战！';
+        }
+
+        const editingId = $('editingId').value;
+        if (!editingId) {
+          $('nextNumberHint').textContent = `即将点亮第 #${stats.total + 1} 格`;
+        }
+
+        $('decidedCountText').textContent = `已出结果 ${stats.decided} 次`;
+        const successArc = $('donutSuccessArc');
+        const failArc = $('donutFailArc');
+
+        if (stats.decided === 0) {
+          $('donutPct').textContent = '--';
+          successArc.style.strokeDashoffset = CIRCUMFERENCE;
+          failArc.style.strokeDashoffset = CIRCUMFERENCE;
+          $('splitSuccessBar').style.width = '0%';
+          $('splitFailBar').style.width = '0%';
+          $('legendSuccess').textContent = '0% · 0次';
+          $('legendFail').textContent = '0% · 0次';
+        } else {
+          $('donutPct').textContent = formatPct(stats.successRate);
+          failArc.style.strokeDashoffset = 0;
+          const successLen = (stats.success / stats.decided) * CIRCUMFERENCE;
+          successArc.style.strokeDashoffset = CIRCUMFERENCE - successLen;
+
+          $('splitSuccessBar').style.width = `${stats.successRate}%`;
+          $('splitFailBar').style.width = `${stats.failRate}%`;
+          $('legendSuccess').textContent = `${formatPct(stats.successRate)} · ${stats.success}次`;
+          $('legendFail').textContent = `${formatPct(stats.failRate)} · ${stats.fail}次`;
+        }
+
+        if (stats.pending > 0) {
+          $('legendPendingRow').style.display = 'flex';
+          $('legendPending').textContent = `${stats.pending}次`;
+        } else {
+          $('legendPendingRow').style.display = 'none';
+        }
+
+        const box = $('realityBox');
+        if (stats.total === 0) {
+          box.innerHTML = '写下你的第 1 次挑战吧！不管最后是成功还是失败，只要迈出这一步，进度就会 <strong>+1</strong>。让我们一起用真实数据看看：世界到底有多温柔。';
+        } else if (stats.decided === 0) {
+          box.innerHTML = `你已经勇敢迈出 <strong>${stats.total}</strong> 步，正在等待回音。别紧张，结果揭晓后点击下方记录即可更新比例！`;
+        } else {
+          let mainInsight = '';
+          if (stats.successRate >= 70) {
+            mainInsight = `看吧！目前有 <strong>${formatPct(stats.successRate)}</strong> 都成功了，真的没失败那么多次——大多数时候，世界比大脑想象的更愿意接纳你。`;
+          } else if (stats.successRate >= 50) {
+            mainInsight = `目前成功占比 <strong>${formatPct(stats.successRate)}</strong>，已经过半啦！你担心的糟糕结果，其实大多并没有发生。`;
+          } else if (stats.success === 0) {
+            mainInsight = `你已经勇敢扛住了 <strong>${stats.fail}</strong> 次没成，而且你依然站在这里！最难的「不怕被拒」关卡你正在亲自打通，第一次成功很快就会到来。`;
+          } else {
+            mainInsight = `已成功 <strong>${stats.success}</strong> 次、勇敢试错 <strong>${stats.fail}</strong> 次。每一次失败都没有打倒你，反而让你的勇气肌肉变得更结实！`;
+          }
+
+          if (stats.highFearDecided >= 2) {
+            mainInsight += `<br><span style="color:var(--accent);">💡 紧张检验：在你特别害怕（4–5级）的 ${stats.highFearDecided} 次挑战里，其实有 <strong>${stats.highFearSuccessRate}%</strong> 都成功了！</span>`;
+          }
+          box.innerHTML = mainInsight;
+        }
+      }
+
+      function renderWall(stats) {
+        const sel = $('centurySelect');
+        sel.style.display = ui.wallView === '100' ? 'inline-block' : 'none';
+        if (sel.options.length === 0) {
+          for (let i = 0; i < 10; i++) {
+            const opt = document.createElement('option');
+            opt.value = String(i);
+            opt.textContent = `第 ${i * 100 + 1} – ${(i + 1) * 100} 格`;
+            sel.appendChild(opt);
+          }
+        }
+        sel.value = String(ui.selectedCentury);
+
+        const wall = $('gridWall');
+        wall.innerHTML = '';
+
+        const fragment = document.createDocumentFragment();
+        const is100 = ui.wallView === '100';
+        wall.className = is100 ? 'grid-100' : 'grid-1000';
+
+        const startIdx = is100 ? ui.selectedCentury * 100 : 0;
+        const count = is100 ? 100 : 1000;
+
+        for (let i = 0; i < count; i++) {
+          const globalIdx = startIdx + i;
+          const entry = stats.sorted[globalIdx];
+          const cell = document.createElement('div');
+          cell.className = is100 ? 'cell-100' : 'cell-1000';
+
+          if (is100) {
+            cell.textContent = globalIdx + 1;
+          }
+
+          if (entry) {
+            cell.classList.add('filled', `cell-${entry.status}`);
+            cell.dataset.entryId = entry.id;
+            cell.dataset.entryNum = String(globalIdx + 1);
+            cell.addEventListener('mouseenter', (ev) => showCellTooltip(ev, entry, globalIdx + 1));
+            cell.addEventListener('mousemove', moveCellTooltip);
+            cell.addEventListener('mouseleave', hideCellTooltip);
+            cell.addEventListener('click', () => jumpToEntry(entry.id));
+          } else if (is100 && globalIdx === stats.total) {
+            cell.classList.add('next-up');
+            cell.title = '下一次挑战将点亮这里';
+          }
+
+          fragment.appendChild(cell);
+        }
+
+        wall.appendChild(fragment);
+        $('wallSummary').textContent = `已点亮 ${stats.total} / 1000 格`;
+      }
+
+      function renderTrend(stats) {
+        const box = $('trendBox');
+        const decidedEntries = stats.sorted.filter((e) => e.status === 'success' || e.status === 'fail');
+        if (decidedEntries.length < 2) {
+          box.style.display = 'none';
+          return;
+        }
+        box.style.display = 'block';
+
+        const points = [];
+        let s = 0;
+        decidedEntries.forEach((e, idx) => {
+          if (e.status === 'success') s++;
+          const rate = (s / (idx + 1)) * 100;
+          points.push({ idx: idx + 1, rate });
+        });
+
+        const W = 420;
+        const H = 82;
+        const padX = 8;
+        const padY = 10;
+        const innerW = W - padX * 2;
+        const innerH = H - padY * 2;
+
+        const coords = points.map((p, i) => {
+          const x = padX + (i / (points.length - 1)) * innerW;
+          const y = padY + innerH - (p.rate / 100) * innerH;
+          return [x, y];
+        });
+
+        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${H - padY} L${coords[0][0].toFixed(1)},${H - padY} Z`;
+        const midY = (padY + innerH * 0.5).toFixed(1);
+
+        const last = coords[coords.length - 1];
+        $('trendNote').textContent = `当前 ${formatPct(stats.successRate)}`;
+        $('trendSvg').innerHTML = `
+          <defs>
+            <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B8A6B" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#3B8A6B" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${midY}" x2="${W - padX}" y2="${midY}" stroke="#E5DACB" stroke-dasharray="4 4" stroke-width="1"/>
+          <text x="${W - padX}" y="${Number(midY) - 3}" text-anchor="end" fill="#A59B90" font-size="9">50%</text>
+          <path d="${areaPath}" fill="url(#trendGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#3B8A6B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.8" fill="#3B8A6B" stroke="#fff" stroke-width="1.5"/>
+        `;
+      }
+
+      function renderHistory(stats) {
+        const listEl = $('entryList');
+        const q = ui.searchQuery.trim().toLowerCase();
+
+        const numbered = stats.sorted.map((entry, idx) => ({ ...entry, number: idx + 1 }));
+        const filtered = numbered
+          .filter((e) => {
+            if (ui.filterStatus !== 'all' && e.status !== ui.filterStatus) return false;
+            if (q) {
+              const hay = `${e.title} ${e.note || ''} ${e.category || ''} #${e.number}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .reverse();
+
+        $('historyCountText').textContent = `显示 ${filtered.length} / 共 ${stats.total} 条`;
+
+        if (stats.total === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🌤️</div>
+              <h3>你的 1000 次勇敢故事，从这里开始</h3>
+              <p>不需要等自己变得足够自信才出发。哪怕今天只是做了一件让你微微心跳加速的小事，记下来，我会一直为你加油。</p>
+              <button type="button" class="btn btn-soft" onclick="document.getElementById('openIdeasBtn').click()">💡 看看微挑战灵感</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🔍</div>
+              <h3>没有找到符合条件的记录</h3>
+              <p>试试切换筛选标签，或清空搜索词看看。</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((e) => {
+          const fear = FEAR_META[e.fearLevel] || FEAR_META[2];
+          const statusBadge = e.status === 'success'
+            ? '<span class="badge badge-success">🌿 成功了</span>'
+            : e.status === 'fail'
+              ? '<span class="badge badge-fail">✨ 没成 · 攒下勇气</span>'
+              : '<span class="badge badge-pending">⏳ 等待结果</span>';
+
+          const resolveHtml = e.status === 'pending'
+            ? `<div class="resolve-btns">
+                 <button type="button" class="btn-xs btn-xs-success" data-action="resolve-success" data-id="${e.id}">🌿 揭晓：成功了！</button>
+                 <button type="button" class="btn-xs btn-xs-fail" data-action="resolve-fail" data-id="${e.id}">✨ 揭晓：没成，但我试了</button>
+               </div>`
+            : `<span style="font-size:12px;color:var(--text-muted);">已完成记录</span>`;
+
+          return `
+            <article class="entry-item" id="entry-${e.id}">
+              <div class="entry-top">
+                <div class="entry-title-wrap">
+                  <span class="entry-num">#${e.number}</span>
+                  <span class="entry-title">${escapeHtml(e.title)}</span>
+                </div>
+                ${statusBadge}
+              </div>
+              <div class="entry-meta">
+                <span>📅 ${formatDate(e.createdAt)}</span>
+                <span>🏷️ ${escapeHtml(e.category || '日常小事')}</span>
+                <span>${fear.emoji} 行动前：${fear.short}</span>
+              </div>
+              ${e.note ? `<div class="entry-note">${escapeHtml(e.note)}</div>` : ''}
+              ${e.encouragement ? `<div class="entry-encourage">💌 ${escapeHtml(e.encouragement)}</div>` : ''}
+              <div class="entry-actions">
+                ${resolveHtml}
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn-xs" data-action="edit" data-id="${e.id}">编辑</button>
+                  <button type="button" class="btn-xs btn-xs-danger" data-action="delete" data-id="${e.id}">删除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function showCellTooltip(ev, entry, num) {
+        const tip = $('gridTooltip');
+        const label = entry.status === 'success' ? '🌿 成功' : entry.status === 'fail' ? '✨ 没成 · 勇敢尝试' : '⏳ 待揭晓';
+        tip.innerHTML = `<strong>#${num} · ${label}</strong><br>${escapeHtml(entry.title)}<br><span style="opacity:.7;font-size:11.5px;">${formatDate(entry.createdAt)}</span>`;
+        tip.classList.add('visible');
+        moveCellTooltip(ev);
+      }
+
+      function moveCellTooltip(ev) {
+        const tip = $('gridTooltip');
+        const pad = 14;
+        let x = ev.clientX + pad;
+        let y = ev.clientY + pad;
+        if (x + 270 > window.innerWidth) x = ev.clientX - 270;
+        if (y + 90 > window.innerHeight) y = ev.clientY - 90;
+        tip.style.left = `${Math.max(8, x)}px`;
+        tip.style.top = `${Math.max(8, y)}px`;
+      }
+
+      function hideCellTooltip() {
+        $('gridTooltip').classList.remove('visible');
+      }
+
+      function jumpToEntry(id) {
+        if (ui.filterStatus !== 'all' || ui.searchQuery) {
+          ui.filterStatus = 'all';
+          ui.searchQuery = '';
+          $('searchInput').value = '';
+          document.querySelectorAll('#statusFilter .seg-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.filter === 'all');
+          });
+          renderHistory(computeStats());
+        }
+        const el = $(`entry-${id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('highlight');
+          setTimeout(() => el.classList.remove('highlight'), 1800);
+        }
+      }
+
+      function openEncouragement(entry, forceRandom = false) {
+        const stats = computeStats();
+        const idx = stats.sorted.findIndex((e) => e.id === entry.id);
+        const number = idx >= 0 ? idx + 1 : stats.total;
+        const pack = generateEncouragement(entry, number, stats, forceRandom);
+
+        const target = state.entries.find((e) => e.id === entry.id);
+        if (target) {
+          target.encouragement = pack.message;
+          target.updatedAt = new Date().toISOString();
+          saveState(true);
+          renderHistory(computeStats());
+        }
+
+        ui.lastEncouragedEntryId = entry.id;
+        $('encourageBadge').textContent = pack.badgeText;
+        $('encourageBadge').setAttribute('style', pack.badgeStyle);
+        $('encourageEmoji').textContent = pack.emoji;
+        $('encourageHeading').textContent = pack.heading;
+        $('encourageMessage').textContent = pack.message;
+        $('encouragePs').textContent = pack.ps;
+
+        $('encourageModal').classList.add('open');
+        launchConfetti(entry.status);
+      }
+
+      function closeEncouragement() {
+        $('encourageModal').classList.remove('open');
+      }
+
+      let confettiFrame = null;
+      function launchConfetti(status) {
+        const canvas = $('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const palettes = {
+          success: ['#3B8A6B', '#68B493', '#E9B949', '#D66844', '#F4D799'],
+          fail:    ['#D98A2B', '#F0B65B', '#D66844', '#E8A287', '#78A68F'],
+          pending: ['#5F83A8', '#8EB0D1', '#E9B949', '#D66844', '#A8C7B7']
+        };
+        const colors = palettes[status] || palettes.success;
+
+        const particles = Array.from({ length: 52 }, () => ({
+          x: canvas.width * (0.25 + Math.random() * 0.5),
+          y: canvas.height * 0.35 + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -Math.random() * 8 - 3,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.18,
+          alpha: 1,
+          shape: Math.random() > 0.45 ? 'rect' : 'circle'
+        }));
+
+        if (confettiFrame) cancelAnimationFrame(confettiFrame);
+
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.22;
+            p.vx *= 0.99;
+            p.rot += p.vrot;
+            p.alpha -= 0.011;
+            if (p.alpha > 0) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              if (p.shape === 'rect') {
+                ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              } else {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size / 2.4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          }
+          if (alive) {
+            confettiFrame = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        tick();
+      }
+
+      function renderIdeas() {
+        const list = IDEA_BANK[ui.ideaTier] || IDEA_BANK[1];
+        $('ideaList').innerHTML = list.map((item, i) => `
+          <button type="button" class="idea-card" data-idea-idx="${i}">
+            <div>
+              <div class="idea-text">${escapeHtml(item.title)}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">🏷️ ${item.cat}</div>
+            </div>
+            <span class="idea-pick">就试这个 →</span>
+          </button>
+        `).join('');
+      }
+
+      function fillIdeaIntoForm(item) {
+        $('titleInput').value = item.title;
+        selectCategory(item.cat);
+        $('ideasModal').classList.remove('open');
+        $('titleInput').focus();
+        showToast('已填入挑战灵感，去试试看吧！');
+      }
+
+      function selectCategory(cat) {
+        ui.selectedCategory = cat;
+        document.querySelectorAll('#categoryChips .chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.cat === cat);
+        });
+      }
+
+      function selectFear(level) {
+        ui.selectedFear = Number(level);
+        document.querySelectorAll('#fearGrid .fear-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.fear) === ui.selectedFear);
+        });
+        $('fearLabelHint').textContent = (FEAR_META[ui.selectedFear] || FEAR_META[2]).desc;
+      }
+
+      function selectOutcome(status) {
+        ui.selectedStatus = status;
+        document.querySelectorAll('#outcomeGrid .outcome-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.status === status);
+        });
+      }
+
+      function resetForm() {
+        $('editingId').value = '';
+        $('titleInput').value = '';
+        $('noteInput').value = '';
+        $('formHeading').textContent = '✍️ 记录一次勇敢挑战';
+        $('submitBtn').textContent = '✨ 记下这次勇敢，领取鼓励';
+        $('cancelEditBtn').style.display = 'none';
+        selectCategory('日常小事');
+        selectFear(2);
+        selectOutcome('success');
+        $('nextNumberHint').textContent = `即将点亮第 #${state.entries.length + 1} 格`;
+      }
+
+      function startEdit(id) {
+        const entry = state.entries.find((e) => e.id === id);
+        if (!entry) return;
+        $('editingId').value = entry.id;
+        $('titleInput').value = entry.title;
+        $('noteInput').value = entry.note || '';
+        selectCategory(entry.category || '日常小事');
+        selectFear(entry.fearLevel || 2);
+        selectOutcome(entry.status || 'success');
+        $('formHeading').textContent = '✏️ 修改这条挑战记录';
+        $('nextNumberHint').textContent = '编辑模式';
+        $('submitBtn').textContent = '保存修改';
+        $('cancelEditBtn').style.display = 'inline-flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('titleInput').focus();
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+      }
+
+      function bindEvents() {
+        $('dismissIosBannerBtn').addEventListener('click', () => {
+          $('iosInstallBanner').classList.remove('show');
+          localStorage.setItem(IOS_BANNER_DISMISSED_KEY, '1');
+        });
+
+        // Cloud Sync modal
+        $('syncBtn').addEventListener('click', () => {
+          renderSyncModalInfo();
+          $('syncModal').classList.add('open');
+          setTimeout(() => $('tokenInput').focus(), 60);
+        });
+        const closeSyncModal = () => $('syncModal').classList.remove('open');
+        $('closeSyncBtn').addEventListener('click', closeSyncModal);
+        $('syncModal').addEventListener('click', (e) => {
+          if (e.target === $('syncModal')) closeSyncModal();
+        });
+        $('saveAndSyncBtn').addEventListener('click', async () => {
+          const token = $('tokenInput').value.trim();
+          if (!token) {
+            showToast('请先粘贴你的 GitHub Token');
+            $('tokenInput').focus();
+            return;
+          }
+          const ok = await syncWithGitHubGist({ silent: false, tokenOverride: token });
+          if (ok) closeSyncModal();
+        });
+        $('tokenInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') $('saveAndSyncBtn').click();
+        });
+        $('copyPairLinkBtn').addEventListener('click', async () => {
+          if (!syncState.token) return;
+          const base = `${location.origin}${location.pathname}`;
+          const params = new URLSearchParams({ gh_token: syncState.token });
+          if (syncState.gistId) params.set('gist_id', syncState.gistId);
+          const pairUrl = `${base}#${params.toString()}`;
+          try {
+            await navigator.clipboard.writeText(pairUrl);
+            showToast('✅ 配对链接已复制！发给自己并在 iPhone Safari 打开即可');
+          } catch {
+            prompt('请手动复制此专属配对链接（仅发给自己）：', pairUrl);
+          }
+        });
+        $('disconnectSyncBtn').addEventListener('click', () => {
+          if (confirm('断开后本机记录和 GitHub 云端存档都会保留，只是暂停自动同步。确定断开吗？')) {
+            syncState.token = '';
+            syncState.gistId = '';
+            syncState.status = 'unconfigured';
+            localStorage.removeItem(GH_TOKEN_KEY);
+            localStorage.removeItem(GH_GIST_ID_KEY);
+            renderSyncButton();
+            renderSyncModalInfo();
+            showToast('已断开云同步，本机记录安全保留');
+          }
+        });
+
+        // Auto sync on reconnect & returning to app on iPhone
+        window.addEventListener('online', () => {
+          if (syncState.token) syncWithGitHubGist({ silent: true });
+        });
+        window.addEventListener('offline', () => {
+          if (syncState.token) {
+            syncState.status = 'offline';
+            renderSyncButton();
+          }
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && syncState.token) {
+            syncWithGitHubGist({ silent: true });
+          }
+        });
+
+        $('categoryChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip');
+          if (btn) selectCategory(btn.dataset.cat);
+        });
+
+        $('fearGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.fear-btn');
+          if (btn) selectFear(btn.dataset.fear);
+        });
+
+        $('outcomeGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.outcome-btn');
+          if (btn) selectOutcome(btn.dataset.status);
+        });
+
+        $('randomIdeaBtn').addEventListener('click', () => {
+          const all = [...IDEA_BANK[1], ...IDEA_BANK[2], ...IDEA_BANK[3]];
+          const pick = all[Math.floor(Math.random() * all.length)];
+          $('titleInput').value = pick.title;
+          selectCategory(pick.cat);
+          showToast('已随机抽取一条微挑战灵感');
+        });
+
+        $('challengeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = $('titleInput').value.trim();
+          if (!title) {
+            $('titleInput').focus();
+            showToast('请先写下你挑战了什么呀');
+            return;
+          }
+
+          const note = $('noteInput').value.trim();
+          const editingId = $('editingId').value;
+          const now = new Date().toISOString();
+
+          if (editingId) {
+            const target = state.entries.find((item) => item.id === editingId);
+            if (target) {
+              const prevStatus = target.status;
+              target.title = title;
+              target.category = ui.selectedCategory;
+              target.fearLevel = ui.selectedFear;
+              target.status = ui.selectedStatus;
+              target.note = note;
+              target.updatedAt = now;
+              if (prevStatus === 'pending' && target.status !== 'pending') {
+                target.resolvedAt = now;
+              }
+              saveState(true);
+              resetForm();
+              renderAll();
+              if (prevStatus === 'pending' && target.status !== 'pending') {
+                openEncouragement(target);
+              } else {
+                showToast('记录已更新');
+              }
+            }
+            return;
+          }
+
+          const newEntry = {
+            id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            title,
+            category: ui.selectedCategory,
+            fearLevel: ui.selectedFear,
+            status: ui.selectedStatus,
+            note,
+            encouragement: '',
+            createdAt: now,
+            resolvedAt: ui.selectedStatus === 'pending' ? null : now,
+            updatedAt: now
+          };
+
+          state.entries.push(newEntry);
+          ui.selectedCentury = Math.min(9, Math.floor((state.entries.length - 1) / 100));
+          saveState(false);
+          resetForm();
+          renderAll();
+          openEncouragement(newEntry);
+        });
+
+        $('cancelEditBtn').addEventListener('click', resetForm);
+
+        document.querySelectorAll('.wall-controls .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            ui.wallView = btn.dataset.view;
+            document.querySelectorAll('.wall-controls .seg-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.view === ui.wallView);
+            });
+            renderWall(computeStats());
+          });
+        });
+
+        $('centurySelect').addEventListener('change', (e) => {
+          ui.selectedCentury = Number(e.target.value);
+          renderWall(computeStats());
+        });
+
+        $('statusFilter').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          ui.filterStatus = btn.dataset.filter;
+          document.querySelectorAll('#statusFilter .seg-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.filter === ui.filterStatus);
+          });
+          renderHistory(computeStats());
+        });
+
+        $('searchInput').addEventListener('input', (e) => {
+          ui.searchQuery = e.target.value;
+          renderHistory(computeStats());
+        });
+
+        $('entryList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const { action, id } = btn.dataset;
+          const target = state.entries.find((item) => item.id === id);
+          if (!target) return;
+
+          if (action === 'resolve-success' || action === 'resolve-fail') {
+            const now = new Date().toISOString();
+            target.status = action === 'resolve-success' ? 'success' : 'fail';
+            target.resolvedAt = now;
+            target.updatedAt = now;
+            saveState(false);
+            renderAll();
+            openEncouragement(target);
+          } else if (action === 'edit') {
+            startEdit(id);
+          } else if (action === 'delete') {
+            if (confirm(`确定要删除这条挑战记录「${target.title}」吗？`)) {
+              state.entries = state.entries.filter((item) => item.id !== id);
+              state.deletedIds[id] = new Date().toISOString();
+              if ($('editingId').value === id) resetForm();
+              saveState(true);
+              renderAll();
+              showToast('已删除该条记录');
+            }
+          }
+        });
+
+        $('closeEncourageBtn').addEventListener('click', closeEncouragement);
+        $('encourageModal').addEventListener('click', (e) => {
+          if (e.target === $('encourageModal')) closeEncouragement();
+        });
+        $('rerollEncourageBtn').addEventListener('click', () => {
+          const target = state.entries.find((item) => item.id === ui.lastEncouragedEntryId);
+          if (target) openEncouragement(target, true);
+        });
+
+        $('openIdeasBtn').addEventListener('click', () => {
+          renderIdeas();
+          $('ideasModal').classList.add('open');
+        });
+        $('closeIdeasBtn').addEventListener('click', () => $('ideasModal').classList.remove('open'));
+        $('ideasModal').addEventListener('click', (e) => {
+          if (e.target === $('ideasModal')) $('ideasModal').classList.remove('open');
+        });
+        $('ideaTierTabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip');
+          if (!btn) return;
+          ui.ideaTier = Number(btn.dataset.tier);
+          document.querySelectorAll('#ideaTierTabs .chip').forEach((c) => {
+            c.classList.toggle('active', Number(c.dataset.tier) === ui.ideaTier);
+          });
+          renderIdeas();
+        });
+        $('ideaList').addEventListener('click', (e) => {
+          const card = e.target.closest('.idea-card');
+          if (!card) return;
+          const item = (IDEA_BANK[ui.ideaTier] || IDEA_BANK[1])[Number(card.dataset.ideaIdx)];
+          if (item) fillIdeaIntoForm(item);
+        });
+
+        $('nicknameBtn').addEventListener('click', () => {
+          $('nicknameInput').value = state.nickname || '';
+          $('nicknameModal').classList.add('open');
+          setTimeout(() => $('nicknameInput').focus(), 50);
+        });
+        const closeNick = () => $('nicknameModal').classList.remove('open');
+        $('closeNicknameBtn').addEventListener('click', closeNick);
+        $('cancelNicknameBtn').addEventListener('click', closeNick);
+        $('nicknameModal').addEventListener('click', (e) => {
+          if (e.target === $('nicknameModal')) closeNick();
+        });
+        $('saveNicknameBtn').addEventListener('click', () => {
+          state.nickname = $('nicknameInput').value.trim();
+          state.nicknameUpdatedAt = new Date().toISOString();
+          saveState(true);
+          renderHeader();
+          closeNick();
+          showToast(`以后我会叫你「${state.nickname || '勇敢的你'}」啦 ✨`);
+        });
+        $('nicknameInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') $('saveNicknameBtn').click();
+        });
+
+        $('exportBtn').addEventListener('click', () => {
+          const payload = JSON.stringify({
+            ...state,
+            exportedAt: new Date().toISOString()
+          }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const dateTag = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `1000次勇敢挑战_备份_${dateTag}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`已导出 ${state.entries.length} 条勇敢记录`);
+        });
+
+        $('importBtn').addEventListener('click', () => $('importFile').click());
+        $('importFile').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.entries)) {
+                throw new Error('格式不对');
+              }
+              const ok = confirm(
+                `读取到 ${parsed.entries.length} 条记录。\n点击「确定」将导入并合并/更新数据，点击「取消」则取消。`
+              );
+              if (ok) {
+                const now = new Date().toISOString();
+                state = {
+                  version: 1,
+                  nickname: typeof parsed.nickname === 'string' ? parsed.nickname : state.nickname,
+                  nicknameUpdatedAt: now,
+                  entries: parsed.entries.map((item) => ({
+                    ...item,
+                    updatedAt: item.updatedAt || now
+                  })),
+                  deletedIds: parsed.deletedIds && typeof parsed.deletedIds === 'object' ? parsed.deletedIds : {}
+                };
+                ui.selectedCentury = Math.min(9, Math.floor(Math.max(0, state.entries.length - 1) / 100));
+                saveState(true);
+                renderAll();
+                showToast(`成功恢复 ${state.entries.length} 条记录！`);
+              }
+            } catch (err) {
+              alert('导入失败：请选择本页面导出的 JSON 备份文件。');
+            } finally {
+              e.target.value = '';
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            $('encourageModal').classList.remove('open');
+            $('ideasModal').classList.remove('open');
+            $('nicknameModal').classList.remove('open');
+            $('syncModal').classList.remove('open');
+          }
+        });
+      }
+
+      // Init
+      loadState();
+      bindEvents();
+      renderAll();
+      checkIosInstallBanner();
+      registerServiceWorker();
+
+      // Auto-sync on startup if Token exists
+      if (syncState.token) {
+        syncWithGitHubGist({ silent: true });
+      }
+    })();
+  </script>
+</body>
+</html>
